@@ -48,7 +48,7 @@ import {
 
 import api from '../services/api';
 import DataTable from '../components/Tables/DataTable';
-import { errorMessage, extractList, todayPlus } from '../utils/apiHelpers';
+import { errorMessage, extractList, fetchAllPaginated, todayPlus } from '../utils/apiHelpers';
 import './ForecastsPage.css';
 
 const METHODS = ['AUTO', 'SIMPLE_AVG', 'EXP_SMOOTH', 'WEIGHTED_AVG', 'LINEAR_REG', 'ARIMA'];
@@ -126,19 +126,38 @@ export default function ForecastsPage() {
     setLoading(true);
     setError('');
     try {
-      const params = {
-        skip: 0,
-        limit: 100,
+      const forecastParams = {
         ...(filters.product_id ? { product_id: Number(filters.product_id) } : {}),
         ...(filters.district_id ? { district_id: Number(filters.district_id) } : {}),
         ...(filters.season_id ? { season_id: Number(filters.season_id) } : {}),
         ...(filters.status ? { status: filters.status } : {}),
       };
       const [forecastRes, productRes, districtRes, seasonRes, accuracyRes] = await Promise.all([
-        api.get('/api/v1/forecasts/', { params }),
-        api.get('/api/v1/products/', { params: { skip: 0, limit: 100 } }),
-        api.get('/api/v1/geographic/districts/', { params: { page: 1, page_size: 100 } }),
-        api.get('/api/v1/seasons/', { params: { page: 1, page_size: 100 } }),
+        fetchAllPaginated({
+          api,
+          path: '/api/v1/forecasts/',
+          params: forecastParams,
+          itemsKeys: ['items', 'forecasts'],
+          mode: 'offset',
+        }),
+        fetchAllPaginated({
+          api,
+          path: '/api/v1/products/',
+          itemsKeys: ['items', 'products'],
+          mode: 'offset',
+        }),
+        fetchAllPaginated({
+          api,
+          path: '/api/v1/geographic/districts/',
+          itemsKeys: ['items', 'districts'],
+          mode: 'pages',
+        }),
+        fetchAllPaginated({
+          api,
+          path: '/api/v1/seasons/',
+          itemsKeys: ['items', 'seasons'],
+          mode: 'pages',
+        }),
         api.get('/api/v1/forecasts/accuracy-detail/', {
           params: {
             ...(filters.product_id ? { product_id: Number(filters.product_id) } : {}),
@@ -146,10 +165,10 @@ export default function ForecastsPage() {
           },
         }),
       ]);
-      setRows(extractList(forecastRes.data, ['forecasts']));
-      setProducts(extractList(productRes.data, ['products']));
-      setDistricts(extractList(districtRes.data, ['districts']));
-      setSeasons(extractList(seasonRes.data, ['seasons']));
+      setRows(forecastRes);
+      setProducts(productRes);
+      setDistricts(districtRes);
+      setSeasons(seasonRes);
       setAccuracy(accuracyRes.data || {});
     } catch (err) {
       setError(errorMessage(err, 'Unable to load forecasting data'));
@@ -166,8 +185,13 @@ export default function ForecastsPage() {
       setHistorical([]);
       return;
     }
-    api.get(`/api/v1/forecasts/historical/product/${Number(productId)}/`, { params: { skip: 0, limit: 100 } })
-      .then((response) => setHistorical(extractList(response.data, ['items'])))
+    fetchAllPaginated({
+      api,
+      path: `/api/v1/forecasts/historical/product/${Number(productId)}/`,
+      itemsKeys: ['items'],
+      mode: 'offset',
+    })
+      .then((items) => setHistorical(items))
       .catch(() => setHistorical([]));
   }, [filters.product_id, form.product_id]);
 

@@ -22,3 +22,34 @@ export const todayPlus = (days = 14) => {
   date.setDate(date.getDate() + days);
   return date.toISOString().slice(0, 10);
 };
+
+export const fetchAllPaginated = async ({
+  api,
+  path,
+  params = {},
+  itemsKeys = ['items'],
+  mode = 'offset',
+  pageSize = 100,
+}) => {
+  const all = [];
+  let page = 1;
+
+  while (true) {
+    const response = mode === 'pages'
+      ? await api.get(path, { params: { ...params, page, page_size: pageSize } })
+      : await api.get(path, { params: { ...params, skip: (page - 1) * pageSize, limit: pageSize } });
+
+    const data = response.data;
+    const items = extractList(data, itemsKeys);
+    all.push(...items);
+
+    const total = Number(data?.total ?? data?.count ?? 0);
+    const hasMoreFromMeta = data?.has_next === true;
+    const hasMoreByCount = total > 0 && all.length < total;
+    const hasMoreByFullPage = items.length === pageSize;
+    if (!hasMoreFromMeta && !hasMoreByCount && !hasMoreByFullPage) break;
+    page += 1;
+  }
+
+  return all;
+};
