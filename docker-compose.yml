@@ -1,0 +1,153 @@
+version: '3.8'
+
+# ETHIOAGRI INTELLIGENCE - Local Development Environment
+# Services: PostgreSQL, Redis, Backend (FastAPI), Frontend (React)
+
+services:
+  # ====================
+  # PostgreSQL Database
+  # ====================
+  postgres:
+    image: postgres:15-alpine
+    container_name: ethioagri-postgres
+    environment:
+      POSTGRES_USER: ethioagri
+      POSTGRES_PASSWORD: ethioagri_password
+      POSTGRES_DB: ethioagri_db
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ethioagri"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ethioagri_network
+    command:
+      - "postgres"
+      - "-c"
+      - "max_connections=100"
+
+  # ====================
+  # Redis Cache
+  # ====================
+  redis:
+    image: redis:7-alpine
+    container_name: ethioagri-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - ethioagri_network
+    command: redis-server --appendonly yes
+
+  # ====================
+  # Backend (FastAPI)
+  # ====================
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ethioagri-backend
+    environment:
+      ENV: development
+      DEBUG: "true"
+      DATABASE_URL: postgresql://ethioagri:ethioagri_password@postgres:5432/ethioagri_db
+      REDIS_URL: redis://redis:6379/0
+      SECRET_KEY: dev-secret-key-change-in-production
+      ALLOWED_HOSTS: "localhost,127.0.0.1,0.0.0.0,backend"
+      CORS_ORIGINS: "http://localhost:3000,http://127.0.0.1:3000,http://localhost:4173,http://127.0.0.1:4173,http://localhost:5173,http://127.0.0.1:5173,http://localhost:8000,http://127.0.0.1:8000,http://frontend:3000"
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - backend_logs:/app/logs
+      - backend_uploads:/app/uploads
+      - backend_models:/app/ml_models
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - ethioagri_network
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  # ====================
+  # Frontend (React)
+  # ====================
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ethioagri-frontend
+    environment:
+      VITE_API_URL: http://localhost:8000/api/v1
+      NODE_ENV: development
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    depends_on:
+      - backend
+    networks:
+      - ethioagri_network
+    command: npm run dev -- --host 0.0.0.0
+
+  # ====================
+  # MLflow (ML Experiment Tracking)
+  # ====================
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:latest
+    container_name: ethioagri-mlflow
+    ports:
+      - "5000:5000"
+    volumes:
+      - mlflow_data:/mlflow
+    networks:
+      - ethioagri_network
+    command: mlflow server --host 0.0.0.0 --port 5000 --backend-store-uri file:///mlflow
+
+  # ====================
+  # Pgadmin (PostgreSQL GUI)
+  # ====================
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: ethioagri-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@ethioagri.org
+      PGADMIN_DEFAULT_PASSWORD: admin_password
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+    networks:
+      - ethioagri_network
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  backend_logs:
+    driver: local
+  backend_uploads:
+    driver: local
+  backend_models:
+    driver: local
+  mlflow_data:
+    driver: local
+
+networks:
+  ethioagri_network:
+    driver: bridge

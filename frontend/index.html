@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ETHIOAGRI INTELLIGENCE</title>
+  </head>
+  <body>
+    <div id="root">
+      <div style="font-family:Arial,sans-serif;padding:24px;color:#333">Loading ETHIOAGRI INTELLIGENCE...</div>
+    </div>
+    <script>
+      (function () {
+        function show(msg) {
+          var root = document.getElementById('root');
+          if (!root) return;
+          root.innerHTML =
+            '<div style="font-family:Arial,sans-serif;padding:24px;max-width:1000px">' +
+            '<h2 style="color:#b71c1c;margin:0 0 12px">Frontend failed to start</h2>' +
+            '<pre style="white-space:pre-wrap;background:#f7f7f7;padding:12px;border:1px solid #ddd;border-radius:6px">' +
+            String(msg).replace(/</g, '&lt;') +
+            '</pre>' +
+            '<p style="margin-top:12px">Checks: run <code>npm install</code> in <code>frontend</code>, then <code>npm run dev -- --host 127.0.0.1 --port 4173</code>, and open http://127.0.0.1:4173. Press F12 Console for full error.</p>' +
+            '</div>';
+        }
+        window.addEventListener('error', function (e) {
+          var msg = (e && e.message) || (e && e.error && (e.error.stack || e.error.message)) || String(e);
+          show(msg);
+        });
+        window.addEventListener('unhandledrejection', function (e) {
+          var r = e && e.reason;
+          show((r && (r.stack || r.message)) || String(r));
+        });
+        setTimeout(function () {
+          var root = document.getElementById('root');
+          var txt = root && root.textContent ? root.textContent : '';
+          if (txt.indexOf('Loading ETHIOAGRI INTELLIGENCE') !== -1) {
+            show('React did not mount (still showing loading screen). Common causes:\n1) Missing dependency (e.g. prop-types) - run npm install in frontend\n2) Frontend dev server not running / opened file directly instead of http://localhost:3000\n3) JavaScript import error - open F12 Console/Network for the red error');
+          }
+        }, 4000);
+      })();
+    </script>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

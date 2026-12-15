@@ -1,0 +1,16 @@
+# Alembic migrations
+
+Database schema migrations for ETHIOAGRI INTELLIGENCE.
+
+## Commands
+
+```bash
+cd backend
+alembic upgrade head          # apply all migrations
+alembic downgrade -1          # roll back one revision
+alembic current               # show current revision
+alembic revision --autogenerate -m "describe change"
+```
+
+The database URL is read from application settings (`.env` / environment
+variables), see `alembic/env.py`.

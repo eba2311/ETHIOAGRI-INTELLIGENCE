@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.env
+.env.*
+!.env.example
+venv/
+.venv/
+logs/
+uploads/
+ml_models/
+.git/
+.gitignore
+*.md
+tests/

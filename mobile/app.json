@@ -1,0 +1,31 @@
+{
+  "expo": {
+    "name": "ETHIOAGRI INTELLIGENCE",
+    "slug": "ethioagri-intelligence",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": false,
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#1b5e20"
+    },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "org.ethioagri.intelligence"
+    },
+    "android": {
+      "package": "org.ethioagri.intelligence",
+      "adaptiveIcon": {
+        "backgroundColor": "#1b5e20"
+      }
+    },
+    "web": {
+      "bundler": "metro"
+    },
+    "extra": {
+      "apiUrl": "http://10.0.2.2:8000/api/v1"
+    }
+  }
+}
