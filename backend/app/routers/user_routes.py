@@ -175,6 +175,8 @@ def create_user(
             organization_id=request.organization_id,
             role_ids=request.role_ids,
             created_by_id=current_user_id,
+            password=request.password,
+            is_active=request.is_active,
         )
 
         if request.send_invitation:

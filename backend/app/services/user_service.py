@@ -58,6 +58,8 @@ class UserManagementService:
         organization_id: Optional[int] = None,
         role_ids: Optional[List[int]] = None,
         created_by_id: Optional[int] = None,
+        password: Optional[str] = None,
+        is_active: Optional[bool] = None,
     ) -> User:
         """
         Create a new user (admin operation).
@@ -101,12 +103,11 @@ class UserManagementService:
             phone_number=phone_number.strip() if phone_number else None,
             organization_id=organization_id,
             created_by=created_by_id,
-            is_active=False,  # Start as inactive until verified
-            is_verified=False,
+            is_active=bool(is_active) if is_active is not None else bool(password),
+            is_verified=bool(password),
         )
 
-        # Set a temporary password (user must reset on first login)
-        user.hashed_password = hash_password("TEMP_PASSWORD_MUST_RESET")
+        user.hashed_password = hash_password(password or "TEMP_PASSWORD_MUST_RESET")
 
         # Assign roles if provided
         if role_ids:

@@ -53,6 +53,12 @@ class UserCreateRequest(BaseModel):
     send_invitation: bool = Field(
         True, description="Send invitation email to user"
     )
+    password: Optional[str] = Field(
+        None, min_length=8, max_length=128, description="Initial password"
+    )
+    is_active: Optional[bool] = Field(
+        None, description="Activate the account immediately"
+    )
 
     @field_validator("first_name", "last_name")
     @classmethod

@@ -25,6 +25,11 @@ import ReportsPage from './pages/ReportsPage';
 import SettingsPage from './pages/SettingsPage';
 import OperationsPage from './pages/OperationsPage';
 import CommandCenterPage from './pages/CommandCenterPage';
+import ForecastsPage from './pages/ForecastsPage';
+import InventoryOpsPage from './pages/InventoryOpsPage';
+import PurchasingPage from './pages/PurchasingPage';
+import AnalyticsPage from './pages/AnalyticsPage';
+import UsersPage from './pages/UsersPage';
 
 // Layout
 import MainLayout from './components/Layout/MainLayout';
@@ -206,6 +211,12 @@ const App = () => {
                     </ProtectedRoute>
                   }
                 />
+
+                <Route path="/forecasts" element={<ProtectedRoute><ForecastsPage /></ProtectedRoute>} />
+                <Route path="/inventory" element={<ProtectedRoute><InventoryOpsPage /></ProtectedRoute>} />
+                <Route path="/purchasing" element={<ProtectedRoute><PurchasingPage /></ProtectedRoute>} />
+                <Route path="/analytics" element={<ProtectedRoute><AnalyticsPage /></ProtectedRoute>} />
+                <Route path="/users" element={<ProtectedRoute><UsersPage /></ProtectedRoute>} />
 
                 {/* Settings */}
                 <Route

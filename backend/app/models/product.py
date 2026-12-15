@@ -81,7 +81,7 @@ class Product(BaseModel):
 
     # Classification
     category_id = Column(Integer, ForeignKey("product_category.id"), nullable=False)
-    unit_of_measure_id = Column(Integer, ForeignKey("unit_of_measure.id"), nullable=False)
+    unit_of_measure_id = Column(Integer, ForeignKey("unit_of_measure.id"), nullable=True)
 
     # Product specifications
     standard_quality_specs = Column(Text, nullable=True)  # JSON specs

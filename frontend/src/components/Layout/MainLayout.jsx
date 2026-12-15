@@ -35,6 +35,11 @@ import BrightnessAutoIcon from '@mui/icons-material/Brightness4';
 import LanguageIcon from '@mui/icons-material/Language';
 import StorageIcon from '@mui/icons-material/Storage';
 import PsychologyAltIcon from '@mui/icons-material/PsychologyAlt';
+import TrendingUpIcon from '@mui/icons-material/TrendingUp';
+import InventoryIcon from '@mui/icons-material/Inventory';
+import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
+import AnalyticsIcon from '@mui/icons-material/Analytics';
+import PeopleIcon from '@mui/icons-material/People';
 import { useNavigate } from 'react-router-dom';
 
 import { useTranslation } from '../../i18n/I18nProvider';
@@ -157,6 +162,31 @@ const MainLayout = ({ children, onThemeToggle, onLogout }) => {
             <PsychologyAltIcon />
           </ListItemIcon>
           <ListItemText primary="Command Center" />
+        </ListItem>
+
+        <ListItem button onClick={() => handleNavigate('/forecasts')} sx={{ mx: 1, width: 'calc(100% - 16px)', borderRadius: 2 }}>
+          <ListItemIcon><TrendingUpIcon /></ListItemIcon>
+          <ListItemText primary="Forecasts" />
+        </ListItem>
+
+        <ListItem button onClick={() => handleNavigate('/inventory')} sx={{ mx: 1, width: 'calc(100% - 16px)', borderRadius: 2 }}>
+          <ListItemIcon><InventoryIcon /></ListItemIcon>
+          <ListItemText primary="Inventory" />
+        </ListItem>
+
+        <ListItem button onClick={() => handleNavigate('/purchasing')} sx={{ mx: 1, width: 'calc(100% - 16px)', borderRadius: 2 }}>
+          <ListItemIcon><ShoppingCartIcon /></ListItemIcon>
+          <ListItemText primary="Purchasing" />
+        </ListItem>
+
+        <ListItem button onClick={() => handleNavigate('/analytics')} sx={{ mx: 1, width: 'calc(100% - 16px)', borderRadius: 2 }}>
+          <ListItemIcon><AnalyticsIcon /></ListItemIcon>
+          <ListItemText primary="Analytics" />
+        </ListItem>
+
+        <ListItem button onClick={() => handleNavigate('/users')} sx={{ mx: 1, width: 'calc(100% - 16px)', borderRadius: 2 }}>
+          <ListItemIcon><PeopleIcon /></ListItemIcon>
+          <ListItemText primary="Users & Access" />
         </ListItem>
 
         <ListItem button onClick={() => handleNavigate('/reports')}>
