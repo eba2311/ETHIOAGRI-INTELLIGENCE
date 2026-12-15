@@ -50,6 +50,7 @@ from app.exceptions import (
 )
 from app.utils.security import decode_token
 from app.logging_config import get_logger
+from app.models.geographic import District
 
 logger = get_logger(__name__)
 
@@ -347,6 +348,39 @@ def update_zone(
 
 
 # ==================== DISTRICT ENDPOINTS ====================
+
+@router.get(
+    "/districts/",
+    response_model=DistrictListResponse,
+    summary="List all districts",
+)
+def list_all_districts(
+    page: int = Query(1, ge=1),
+    page_size: int = Query(10, ge=5, le=100),
+    search: Optional[str] = Query(None, max_length=100),
+    is_active: Optional[bool] = Query(True),
+    current_user_id: int = Depends(get_current_user_id),
+    db: Session = Depends(get_db),
+):
+    """List districts across all zones for forecasting and operations."""
+    query = db.query(District).filter(District.deleted_at.is_(None))
+    if is_active is not None:
+        query = query.filter(District.is_active == is_active)
+    if search:
+        query = query.filter(District.name.ilike(f"%{search}%"))
+
+    total = query.count()
+    districts = query.order_by(District.name).offset((page - 1) * page_size).limit(page_size).all()
+    total_pages = ceil(total / page_size) if total > 0 else 1
+    return DistrictListResponse(
+        items=[DistrictResponse.from_orm(district) for district in districts],
+        total=total,
+        page=page,
+        page_size=page_size,
+        total_pages=total_pages,
+        has_next=page < total_pages,
+        has_previous=page > 1,
+    )
 
 @router.post(
     "/districts/",
