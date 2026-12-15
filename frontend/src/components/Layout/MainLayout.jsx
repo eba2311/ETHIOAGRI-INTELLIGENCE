@@ -34,6 +34,7 @@ import LogoutIcon from '@mui/icons-material/Logout';
 import BrightnessAutoIcon from '@mui/icons-material/Brightness4';
 import LanguageIcon from '@mui/icons-material/Language';
 import StorageIcon from '@mui/icons-material/Storage';
+import PsychologyAltIcon from '@mui/icons-material/PsychologyAlt';
 import { useNavigate } from 'react-router-dom';
 
 import { useTranslation } from '../../i18n/I18nProvider';
@@ -86,14 +87,28 @@ const MainLayout = ({ children, onThemeToggle, onLogout }) => {
   const currentLanguage = languages.find((l) => l.code === locale);
 
   const drawerContent = (
-    <Box sx={{ width: DRAWER_WIDTH }}>
-      <Box sx={{ p: 2, textAlign: 'center' }}>
-        <Typography variant="h6" sx={{ fontWeight: 'bold', color: 'primary.main' }}>
-          ETHIOAGRI
-        </Typography>
-        <Typography variant="caption" color="textSecondary">
-          INTELLIGENCE
-        </Typography>
+    <Box sx={{ width: DRAWER_WIDTH, height: '100%', background: 'linear-gradient(180deg, #fbfdfb 0%, #f5f8f4 100%)' }}>
+      <Box sx={{ px: 2.5, py: 2.2, display: 'flex', alignItems: 'center', gap: 1.2 }}>
+        <Box sx={{
+          width: 38,
+          height: 38,
+          borderRadius: '11px',
+          display: 'grid',
+          placeItems: 'center',
+          background: 'linear-gradient(135deg, #2f7d36 0%, #6e9f55 100%)',
+          color: '#fff',
+          boxShadow: '0 8px 18px rgba(47,125,54,.18)',
+          fontSize: 18,
+          fontWeight: 900,
+        }}>EA</Box>
+        <Box>
+          <Typography variant="subtitle2" sx={{ fontWeight: 900, color: 'primary.dark', lineHeight: 1.1, letterSpacing: '.02em' }}>
+            ETHIOAGRI
+          </Typography>
+          <Typography variant="caption" sx={{ color: 'text.secondary', letterSpacing: '.14em', fontSize: 9 }}>
+            INTELLIGENCE
+          </Typography>
+        </Box>
       </Box>
 
       <Divider />
@@ -123,9 +138,23 @@ const MainLayout = ({ children, onThemeToggle, onLogout }) => {
       </Typography>
 
       <List>
-        <ListItem button onClick={() => handleNavigate('/command-center')}>
+        <ListItem
+          button
+          selected={window.location.pathname === '/command-center'}
+          onClick={() => handleNavigate('/command-center')}
+          sx={{
+            mx: 1,
+            width: 'calc(100% - 16px)',
+            borderRadius: 2,
+            '&.Mui-selected': {
+              backgroundColor: 'rgba(47, 125, 54, 0.10)',
+              color: 'primary.main',
+            },
+            '&.Mui-selected .MuiListItemIcon-root': { color: 'primary.main' },
+          }}
+        >
           <ListItemIcon>
-            <DashboardIcon />
+            <PsychologyAltIcon />
           </ListItemIcon>
           <ListItemText primary="Command Center" />
         </ListItem>
@@ -156,7 +185,15 @@ const MainLayout = ({ children, onThemeToggle, onLogout }) => {
 
   return (
     <Box sx={{ display: 'flex' }}>
-      <AppBar position="fixed" sx={{ zIndex: (theme) => theme.zIndex.drawer + 1 }}>
+      <AppBar
+        position="fixed"
+        elevation={0}
+        sx={{
+          zIndex: (theme) => theme.zIndex.drawer + 1,
+          backgroundColor: '#234b29',
+          borderBottom: '1px solid rgba(255,255,255,.08)',
+        }}
+      >
         <Toolbar>
           <IconButton
             color="inherit"

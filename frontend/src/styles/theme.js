@@ -43,7 +43,7 @@ const sharedComponents = {
   MuiPaper: {
     styleOverrides: {
       root: {
-        borderRadius: 12,
+        borderRadius: 14,
       },
       elevation1: {
         boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
@@ -72,19 +72,19 @@ export const lightTheme = {
   palette: {
     mode: 'light',
     primary: {
-      main: '#1976d2',
-      light: '#42a5f5',
-      dark: '#1565c0',
+      main: '#2f7d36',
+      light: '#66a56b',
+      dark: '#235f29',
       contrastText: '#ffffff',
     },
     secondary: {
-      main: '#388e3c',
-      light: '#66bb6a',
-      dark: '#2e7d32',
+      main: '#7da95a',
+      light: '#a3c58a',
+      dark: '#5f853e',
       contrastText: '#ffffff',
     },
     background: {
-      default: '#f5f7fa',
+      default: '#f3f6f2',
       paper: '#ffffff',
     },
     text: {
@@ -105,9 +105,9 @@ export const darkTheme = {
   palette: {
     mode: 'dark',
     primary: {
-      main: '#1976d2',
-      light: '#42a5f5',
-      dark: '#1565c0',
+      main: '#66a56b',
+      light: '#8cbd90',
+      dark: '#3f7d43',
       contrastText: '#ffffff',
     },
     secondary: {
