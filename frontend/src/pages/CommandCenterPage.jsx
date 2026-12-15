@@ -101,7 +101,23 @@ const CommandCenterPage = () => {
       const response = await api.get('/api/v1/dashboard/command-center');
       setData(response.data);
     } catch (err) {
-      setError(err.response?.data?.detail || err.message || 'Unable to load command center');
+      const status = err.response?.status;
+      if (status >= 500) {
+        try {
+          await new Promise((resolve) => window.setTimeout(resolve, 500));
+          const retry = await api.get('/api/v1/dashboard/command-center');
+          setData(retry.data);
+          setLoading(false);
+          return;
+        } catch (retryError) {
+          setError(
+            retryError.response?.data?.detail ||
+            'The command center service is temporarily unavailable. Please retry in a moment.'
+          );
+        }
+      } else {
+        setError(err.response?.data?.detail || err.message || 'Unable to load command center');
+      }
     } finally {
       setLoading(false);
     }
