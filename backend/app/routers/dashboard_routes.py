@@ -588,3 +588,97 @@ async def get_district_breakdown(region_id: Optional[int] = None, db: Session = 
         })
     out.sort(key=lambda item: item["total_sales"], reverse=True)
     return out
+
+
+@router.get("/command-center")
+async def get_command_center(db: Session = Depends(get_db)) -> Dict[str, Any]:
+    """Return cross-module priorities for operational decision making."""
+    from app.models.audit_log import AuditLog
+    from app.models.forecast import Forecast
+    from app.models.inventory import InventoryStock
+    from app.models.product import Product
+    from app.models.purchasing import PurchaseOrder, Supplier
+
+    stocks = db.query(InventoryStock).filter(
+        InventoryStock.deleted_at.is_(None),
+        InventoryStock.is_active.is_(True),
+    ).all()
+    low_stock = []
+    for stock in stocks:
+        quantity = float(stock.quantity_in_stock or 0)
+        reorder_point = float(stock.reorder_point or 0)
+        if quantity <= reorder_point:
+            product = db.query(Product).filter(Product.id == stock.product_id).first()
+            low_stock.append({
+                "stock_id": stock.id,
+                "product_id": stock.product_id,
+                "product_name": product.name if product else f"Product {stock.product_id}",
+                "quantity": quantity,
+                "reorder_point": reorder_point,
+                "warehouse_id": stock.warehouse_id,
+                "suggested_reorder": max(
+                    float(stock.reorder_quantity or 0),
+                    reorder_point - quantity,
+                ),
+            })
+
+    pending_orders = db.query(PurchaseOrder).filter(
+        PurchaseOrder.deleted_at.is_(None),
+        PurchaseOrder.status.in_(["DRAFT", "SUBMITTED"]),
+    ).order_by(PurchaseOrder.order_date.desc()).limit(10).all()
+    purchase_queue = []
+    for order in pending_orders:
+        supplier = db.query(Supplier).filter(Supplier.id == order.supplier_id).first()
+        purchase_queue.append({
+            "order_id": order.id,
+            "order_number": order.order_number,
+            "supplier_name": supplier.name if supplier else f"Supplier {order.supplier_id}",
+            "status": order.status,
+            "total_amount": round(float(order.total_amount or 0), 2),
+            "order_date": order.order_date.isoformat() if order.order_date else None,
+        })
+
+    pending_forecasts = db.query(Forecast).filter(
+        Forecast.deleted_at.is_(None),
+        Forecast.status.in_(["DRAFT", "APPROVED"]),
+    ).order_by(Forecast.forecast_date.desc()).limit(10).all()
+    forecast_queue = []
+    for forecast in pending_forecasts:
+        product = db.query(Product).filter(Product.id == forecast.product_id).first()
+        forecast_queue.append({
+            "forecast_id": forecast.id,
+            "product_name": product.name if product else f"Product {forecast.product_id}",
+            "status": forecast.status,
+            "predicted_quantity": round(float(forecast.predicted_quantity or 0), 2),
+            "confidence_level": round(float(forecast.confidence_level or 0), 4),
+            "forecast_date": forecast.forecast_date.isoformat() if forecast.forecast_date else None,
+        })
+
+    recent_audit = db.query(AuditLog).order_by(AuditLog.timestamp.desc()).limit(10).all()
+    audit_feed = [{
+        "id": item.id,
+        "action_type": item.action_type,
+        "entity_type": item.entity_type,
+        "entity_id": item.entity_id,
+        "status": item.status,
+        "timestamp": item.timestamp.isoformat() if item.timestamp else None,
+    } for item in recent_audit]
+
+    low_stock.sort(key=lambda item: (
+        item["quantity"] - item["reorder_point"],
+        item["suggested_reorder"],
+    ))
+
+    return {
+        "generated_at": datetime.utcnow().isoformat(),
+        "summary": {
+            "low_stock_count": len(low_stock),
+            "pending_purchase_orders": len(purchase_queue),
+            "pending_forecasts": len(forecast_queue),
+            "recent_audit_events": len(audit_feed),
+        },
+        "low_stock": low_stock[:20],
+        "purchase_queue": purchase_queue,
+        "forecast_queue": forecast_queue,
+        "audit_feed": audit_feed,
+    }

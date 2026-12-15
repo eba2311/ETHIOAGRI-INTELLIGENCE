@@ -24,6 +24,7 @@ import DashboardPage from './pages/DashboardPage';
 import ReportsPage from './pages/ReportsPage';
 import SettingsPage from './pages/SettingsPage';
 import OperationsPage from './pages/OperationsPage';
+import CommandCenterPage from './pages/CommandCenterPage';
 
 // Layout
 import MainLayout from './components/Layout/MainLayout';
@@ -193,6 +194,15 @@ const App = () => {
                   element={
                     <ProtectedRoute>
                       <OperationsPage />
+                    </ProtectedRoute>
+                  }
+                />
+
+                <Route
+                  path="/command-center"
+                  element={
+                    <ProtectedRoute>
+                      <CommandCenterPage />
                     </ProtectedRoute>
                   }
                 />

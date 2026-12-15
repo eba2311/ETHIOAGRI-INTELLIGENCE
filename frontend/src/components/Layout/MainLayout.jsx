@@ -37,6 +37,7 @@ import StorageIcon from '@mui/icons-material/Storage';
 import { useNavigate } from 'react-router-dom';
 
 import { useTranslation } from '../../i18n/I18nProvider';
+import NotificationPanel from '../Common/NotificationPanel';
 
 const DRAWER_WIDTH = 240;
 
@@ -122,6 +123,13 @@ const MainLayout = ({ children, onThemeToggle, onLogout }) => {
       </Typography>
 
       <List>
+        <ListItem button onClick={() => handleNavigate('/command-center')}>
+          <ListItemIcon>
+            <DashboardIcon />
+          </ListItemIcon>
+          <ListItemText primary="Command Center" />
+        </ListItem>
+
         <ListItem button onClick={() => handleNavigate('/reports')}>
           <ListItemIcon>
             <BarChartIcon />
@@ -193,6 +201,8 @@ const MainLayout = ({ children, onThemeToggle, onLogout }) => {
               <BrightnessAutoIcon />
             </IconButton>
           </Tooltip>
+
+          <NotificationPanel />
 
           {/* User Menu */}
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
