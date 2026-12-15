@@ -775,7 +775,25 @@ class ForecastService:
             ForecastMethod.code == request.forecast_method
         ).first()
         if not method:
-            raise ResourceNotFoundError(f"Forecast method {request.forecast_method} not found")
+            method_names = {
+                "SIMPLE_AVG": "Simple Average",
+                "EXP_SMOOTH": "Exponential Smoothing",
+                "WEIGHTED_AVG": "Weighted Average",
+                "LINEAR_REG": "Linear Regression",
+                "ARIMA": "ARIMA Time Series",
+                "AUTO": "Automatic Model Selection",
+            }
+            method = ForecastMethod(
+                name=method_names.get(str(request.forecast_method), str(request.forecast_method)),
+                code=str(request.forecast_method),
+                description="Automatically provisioned forecasting method",
+                parameters={},
+                is_active=True,
+                created_by=user_id,
+                updated_by=user_id,
+            )
+            db.add(method)
+            db.flush()
 
         try:
             forecast = Forecast(

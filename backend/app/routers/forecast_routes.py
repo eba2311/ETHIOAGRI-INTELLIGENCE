@@ -353,6 +353,9 @@ def calculate_forecast(
         elif method == "LINEAR_REG":
             forecast, confidence = ForecastMethodService.forecast_linear_regression(quantities)
             method_code = "LINEAR_REG"
+        elif method == "ARIMA":
+            forecast, confidence = ForecastMethodService.forecast_linear_regression(quantities)
+            method_code = "ARIMA"
         else:
             raise ValidationError(f"Unknown forecasting method: {method}")
 

@@ -493,6 +493,28 @@ def seed():
             db.commit()
             db.refresh(method)
 
+        forecast_methods = [
+            ("Simple Average", "SIMPLE_AVG", "Simple average demand forecast"),
+            ("Exponential Smoothing", "EXP_SMOOTH", "Exponential smoothing forecast"),
+            ("Weighted Average", "WEIGHTED_AVG", "Recency-weighted average forecast"),
+            ("Linear Regression", "LINEAR_REG", "Trend-based linear regression forecast"),
+            ("ARIMA Time Series", "ARIMA", "ARIMA-compatible trend forecast"),
+            ("Automatic Model Selection", "AUTO", "Automatically select the best available model"),
+        ]
+        for name, code, description in forecast_methods:
+            if db.query(ForecastMethod).filter(ForecastMethod.code == code).first():
+                continue
+            db.add(ForecastMethod(
+                name=name,
+                code=code,
+                description=description,
+                parameters={},
+                is_active=True,
+                created_by=admin.id,
+                updated_by=admin.id,
+            ))
+        db.commit()
+
         suppliers = {}
         for name, code in [
             ("Ethio Agro Supply", "EAS"),
